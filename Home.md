@@ -1,4 +1,3 @@
-
 ## Getting Started
 
 To install scripts, simply place the .lua script file in the "Documents/Project-GLD/Scripts" directory, or use the program's script installer.
@@ -9,6 +8,9 @@ Here are a few examples of functional scripts:
 
 * [1337x.lua](https://github.com/Y0URD34TH/Project-GLD/blob/main/Scripts/1337x.lua)
 * [Rezi.lua](https://github.com/Y0URD34TH/Project-GLD/blob/main/Scripts/Rezi.lua)
+* [fitgirl.lua](https://github.com/Y0URD34TH/Project-GLD/blob/main/Scripts/fitgirl.lua)
+* [elamigos-games.lua](https://github.com/Y0URD34TH/Project-GLD/blob/main/Scripts/elamigos-games.lua)
+* [onlinefix.lua](https://github.com/Y0URD34TH/Project-GLD/blob/main/Scripts/onlinefix.lua)
 
 For instructions on how to use LUA for making scripts, please refer to [this guide](https://github.com/Y0URD34TH/Project-GLD/blob/main/LuaParams.MD).
 
@@ -28,3 +30,7 @@ See our LUA Documentation [Here](https://github.com/Y0URD34TH/Project-GLD/blob/m
 3. Enjoy!
 
 4. Recommended: Place the program in a dedicated folder for easier navigation.
+
+## Known Bugs
+
+You might experience a slight delay when searching for and downloading games. This is normal, so please refrain from closing the app as it simply needs some more time to fulfill your request, especially when initiating a download script for the searched game.
