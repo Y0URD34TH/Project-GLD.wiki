@@ -7,6 +7,7 @@
 
 * [Client](#namespace-client)
 * [Jsonwrapper](#namespace-jsonwrapper)
+* [Htmlwrapper](#namespace-htmlwrapper)
 * [Game](#namespace-game)
 * [Game Library](#namespace-gamelibrary)
 * [Menu](#namespace-menu)
@@ -17,6 +18,8 @@
 * [settings](#namespace-settings)
 * [Download](#namespace-Download)
 * [Notifications](#namespace-Notifications)
+* [SteamApi](#namespace-SteamApi)
+* [zip](#namespace-zip)
 
 ---
 ## Namespace: JsonWrapper
@@ -40,6 +43,52 @@ local luaObject = JsonWrapper.parse(jsonString)
 utils.ConsolePrint(true, "Parsed JSON: %s", tostring(luaObject))
 ```
 ---
+
+### Namespace: HtmlWrapper
+
+The `HtmlWrapper` class provides static methods for parsing HTML strings and extracting specific attributes.
+
+#### Method: findAttribute
+
+```cpp
+static sol::table findAttribute(
+    const std::string& htmlString,
+    const std::string& elementTagName,
+    const std::string& elementTermKey,
+    const std::string& elementTermValue,
+    const std::string& desiredResultKey
+);
+```
+
+**Description:**
+Parses an HTML string and finds a specified attribute within a specified HTML element. It returns the result as a Lua table.
+
+**Parameters:**
+- `const std::string& htmlString`: The HTML string to be parsed.
+- `const std::string& elementTagName`: The tag name of the HTML element to search for.
+- `const std::string& elementTermKey`: The key of the attribute used to identify the HTML element.
+- `const std::string& elementTermValue`: The value of the attribute used to identify the HTML element.
+- `const std::string& desiredResultKey`: The key of the attribute whose value is to be retrieved.
+
+**Returns:**
+- `sol::table`: A Lua table containing the result attribute.
+
+**Usage Example:**
+```lua
+-- Assuming a Lua state 's'
+local htmlString = "<html><body><div id='content'>Hello, Lua!</div></body></html>"
+local resulttable = HtmlWrapper.findAttribute(htmlString, "div", "id", "content", "innerText")
+for _, result in ipairs(resulttable) do
+   print("Result:, " .. result)
+end
+```
+
+#### Important Notes:
+- The method filters out comments and metadata from the HTML string before parsing.
+- The parsed HTML is processed using the Gumbo HTML parser.
+- The result is returned as a Lua table.
+
+This method allows Lua scripts to parse HTML strings and extract specific attributes from specified HTML elements. The example demonstrates how to call this method from Lua and access the result.
 
 ## Namespace: game
 
@@ -511,6 +560,88 @@ local resolvedLink = http.mediafireresolver("https://mediafire.com/link")
 utils.ConsolePrint(true, "Resolved Link: %s", resolvedLink)
 ```
 
+### Function: resolvepixeldrain
+
+```cpp
+std::string resolvepixeldrain(
+    const std::string& link
+);
+```
+
+**Description:**
+Resolves a Pixeldrain link to its direct download link.
+
+**Parameters:**
+- `const std::string& link`: The Pixeldrain link to resolve.
+
+**Returns:**
+- `std::string`: The resolved direct download link for Pixeldrain, or the original link if it's not a Pixeldrain link.
+
+**Usage Example:**
+```lua
+local originalLink = "https://pixeldrain.com/u/somefile123"
+local resolvedLink = http.resolvepixeldrain(originalLink)
+print("Resolved Link: " .. resolvedLink)
+```
+
+#### Important Notes:
+- This method checks if the provided link is from Pixeldrain and constructs a direct download link if true.
+- If the link is not from Pixeldrain, it returns the original link.
+- The resolved link can be used for direct downloading from Pixeldrain.
+
+
+### Function: byetresolver
+
+```cpp
+std::string byetresolver(
+    const std::string& url
+);
+```
+
+**Description:**
+Resolves a link that is hosted in byet returning the cookie that can be used in requests.
+
+**Parameters:**
+- `const std::string& url`: The url that you want to get the cookies.
+
+**Returns:**
+- `std::string`: The cookies to specified url.
+
+**Usage Example:**
+```lua
+-- Assuming a Lua state 's'
+local url = "https://mybyetlink.com"
+local cookie = http.byetresolver(url)
+print("cookie: " .. cookie)
+--then can be used in http requests
+```
+
+
+
+#### Function: CloudFlareSolver
+
+```lua
+function CloudFlareSolver(url: string)
+```
+
+**Description:**
+Initiates solving Cloudflare protection for a given URL.
+when done returns the callback on "on_cfdone" callback
+
+**Parameters:**
+- `url` (string): The URL protected by Cloudflare.
+
+**Usage Example:**
+```lua
+http.CloudFlareSolver("https://1337x.to/")
+utils.AtachConsole()
+local function cf(cookie, url)
+utils.ConsolePrint(false, url .. " " ..cookie)
+--if u gonna do some request with the cookie then important note is taht u must sue that following user agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 ProjectGLD/2.15
+end
+client.add_callback("on_cfdone", cf)
+```
+
 ---
 
 
@@ -729,12 +860,17 @@ Adds a callback function for a specific event.
 - `on_gameselected` execute the function when a game is selected in the search tab
 - `on_gamesearch` execute the function when you search for a game
 - `on_gamelaunch` execute the function when a game is launched and retrieve game info
+- `on_extractioncompleted` execute the function when the extraction progress is completed and retrieve the path to where it got extracted
+- `on_downloadclick` execute the function when you click on some download option in the script (on the game page), retrieve game json and download url
+- `on_downloadcompleted` execute the function when the download is completed and retrieve the download path and download url
+- `on_cfdone` execute the function when the cloudflare solver resolved the link and returns the cloudflare cookie and url of the request (you need to sue the following user agent alongside with the cookie to work: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 ProjectGLD/2.15)
+  
 #### Usage Examples:
 ```lua
 	menu.add_button("Update Script")--set the button name
     local function updatebutton()
       --do your function
-      print("Script Exaple", "Worked!!!")
+      print("Worked!!!")
     end
 	client.add_callback("on_button_Update Script", updatebutton)--use the button name after the _
 ```
@@ -765,13 +901,48 @@ client.add_callback("on_gamesearch", example3)
 ```
 ```lua
 local function example4(info)
-  print(info.id, info.name)
+  print(info.id .." ".. info.name)
   --more values: 
   --info.initoptions | retrieve command line string
   --info.imagePath | retrieve game image path
   --info.exePath | retrieve game path
 end
 client.add_callback("on_gamelaunch", example4)
+```
+```lua
+local function example5(path)
+  --path is a string
+  print("Extraction Path".." ".. path)
+end
+client.add_callback("on_extractioncompleted", example5)
+```
+```lua
+local function example6(dumpedjson, downloadurl)
+  --downloadurl is a string
+  --dumpedjson is a dumped json string
+  utils.ConsolePrint(true, downloadurl)
+  local gamejson = JsonWrapper.parse(dumpedjson)["results"] --example of game json disponible in https://github.com/Y0URD34TH/Project-GLD/blob/main/External/Recommends.txt
+  print("Game name" .." ".. gamejson.name)
+end
+client.add_callback("on_downloadclick", example6)
+```
+```lua
+local function example7(path, url)
+  --path is a string
+  --url is a string
+  print("Download path" .." ".. path)
+  print("Download url" .." ".. url)
+end
+client.add_callback("on_downloadcompleted", example7)
+```
+```lua
+http.CloudFlareSolver("https://1337x.to/")
+utils.AtachConsole()
+local function cf(cookie, url)
+utils.ConsolePrint(false, url .. " " ..cookie)
+--if u gonna do some request with the cookie then important note is taht u must sue that following user agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 ProjectGLD/2.15
+end
+client.add_callback("on_cfdone", cf)
 ```
 
 ### Function: load_script
@@ -830,6 +1001,50 @@ Returns the version of the client.
 ```lua
 local version = client.GetVersion()
 utils.ConsolePrint(true, "Client Version: %s", version)
+```
+
+#### Function: GetVersionFloat
+
+```cpp
+float GetVersionFloat(sol::this_state s);
+```
+
+**Description:**
+Retrieves the version number as a floating-point value.
+
+**Parameters:**
+- `sol::this_state s`: The Lua state.
+
+**Returns:**
+- `float`: The version number as a floating-point value.
+
+**Usage Example:**
+```lua
+-- Assuming a Lua state 's'
+local version = client.GetVersionFloat(s)
+print("Version (Float): " .. version)
+```
+
+#### Function: GetVersionDouble
+
+```cpp
+double GetVersionDouble(sol::this_state s);
+```
+
+**Description:**
+Retrieves the version number as a double-precision floating-point value.
+
+**Parameters:**
+- `sol::this_state s`: The Lua state.
+
+**Returns:**
+- `double`: The version number as a double-precision floating-point value.
+
+**Usage Example:**
+```lua
+-- Assuming a Lua state 's'
+local version = client.GetVersionDouble(s)
+print("Version (Double): " .. version)
 ```
 
 #### Function: GetDefaultSavePath
@@ -987,6 +1202,22 @@ local resultsTable = {
 -- Call the receiveSearchResults function
 communication.receiveSearchResults(resultsTable)
 ```
+
+### Function: RefreshScriptResults
+
+```lua
+function RefreshScriptResults()
+```
+
+**Description:**
+Refreshes the script results by updating the selected script, triggering a new request, and resetting the loading status.
+
+**Usage Example:**
+```lua
+communication.RefreshScriptResults()
+```
+
+This Lua documentation provides usage instructions for the `RefreshScriptResults` function, allowing users to refresh script results in their Lua scripts.
 ---
 
 ### Namespace: Download
@@ -1282,4 +1513,185 @@ Pushes a warning notification with the specified title and text.
 #### Usage Example:
 ```lua
 Notifications.push_warning("Warning", "Warning: Low disk space")
+```
+
+### Namespace: SteamApi
+
+The `SteamApi` namespace provides functions for interacting with the Steam API.
+
+#### Function: GetSystemRequirements
+
+```lua
+function GetSystemRequirements(appid: string) -> string
+```
+
+**Description:**
+Retrieves the system requirements string for a specified Steam application.
+
+**Parameters:**
+- `appid` (string): The Steam Application ID of the game.
+
+**Returns:**
+- (string): The system requirements string of the specified game.
+
+**Usage Example:**
+```lua
+local appid = "570" -- Dota 2
+local systemRequirements = SteamApi.GetSystemRequirements(appid)
+print("System Requirements: " .. systemRequirements)
+```
+
+---
+
+#### Function: GetGameData
+
+```lua
+function GetGameData(appid: string) -> string
+```
+
+**Description:**
+Retrieves game data as a JSON string for a specified Steam application.
+
+**Parameters:**
+- `appid` (string): The Steam Application ID of the game.
+
+**Returns:**
+- (string): The game data as a JSON string.
+
+**Usage Example:**
+```lua
+local appid = "570" -- Dota 2
+local gameData = SteamApi.GetGameData(appid)
+print("Game Data: " .. gameData)
+```
+
+---
+
+#### Function: GetAppID
+
+```lua
+function GetAppID(name: string) -> string
+```
+
+**Description:**
+Retrieves the Steam Application ID of a game by its name.
+
+**Parameters:**
+- `name` (string): The name of the game.
+
+**Returns:**
+- (string): The Steam Application ID of the game.
+
+**Usage Example:**
+```lua
+local gameName = "Dota 2"
+local appid = SteamApi.GetAppID(gameName)
+print("AppID for " .. gameName .. ": " .. appid)
+```
+
+### Namespace: zip
+
+The `zip` namespace provides functions for extracting files from compressed archives.
+
+#### Function: extract
+
+```lua
+function extract(source: string, destination: string, deleteaftercomplete: boolean)
+```
+
+**Description:**
+Asynchronously extracts files from a compressed archive.
+
+**Parameters:**
+- `source` (string): The path to the compressed archive.
+- `destination` (string): The directory where the files will be extracted.
+- `deleteaftercomplete` (boolean): Whether to delete the compressed archive after extraction is complete.
+
+**Usage Example:**
+```lua
+local source = "archive.zip" --works with .rar, .7z etc
+local destination = "extracted_files"
+local deleteAfterComplete = true
+zip.extract(source, destination, deleteAfterComplete)
+```
+
+#### Some simple usage example
+```lua
+--to view examples and lua params go in this github page: https://github.com/Y0URD34TH/Project-GLD/blob/main/LuaParams.md
+local content = file.read("jsontoparse.json")
+local parsedjson = JsonWrapper.parse(content)["backups"]
+for _, result in ipairs(parsedjson) do
+print(result.name)
+end
+print(content)
+```
+```lua
+--to view examples and lua params go in this github page: https://github.com/Y0URD34TH/Project-GLD/blob/main/LuaParams.md
+settings.load()
+menu.add_text("Settings Manager:")
+menu.add_button("Save Settings")
+menu.add_button("Load Settings")
+
+local function save()
+settings.save()
+end
+
+local function Load()
+settings.load()
+end
+
+client.add_callback("on_button_Save Settings", save)
+client.add_callback("on_button_Load Settings", Load)
+```
+```lua
+--to view examples and lua params go in this github page: https://github.com/Y0URD34TH/Project-GLD/blob/main/LuaParams.md
+menu.add_button("Attach Console")
+menu.add_button("Detach Console")
+
+local function Attach()
+utils.AttachConsole() --change to Attach when updated
+end
+
+local function Detach()
+utils.DetachConsole()
+end
+
+client.add_callback("on_button_Attach Console", Attach)
+client.add_callback("on_button_Detach Console", Detach)
+```
+```lua
+--to view examples and lua params go in this github page: https://github.com/Y0URD34TH/Project-GLD/blob/main/LuaParams.md
+menu.add_text("Mediafire Resolver:")
+menu.add_input_text("mediafire link")
+menu.add_text("Archive Resolver:")
+menu.add_input_text("archive link")
+menu.add_button("Resolve links")
+
+local function resolver()
+local mediafirelink = menu.get_text("mediafire link")
+local archiveorglink = menu.get_text("archive link")
+if mediafirelink ~= "" then
+local resolvedmediafirelink = http.mediafireresolver(mediafirelink)
+menu.set_text("mediafire link", resolvedmediafirelink)
+Notifications.push_success("link Resolver", "Mediafire Link Sucessfully Resolved")
+else
+Notifications.push_warning("Mediafire Resolver", "You First need to provide a link!!!")
+end
+if archiveorglink ~= "" then
+local resolvedarchivelink = http.ArchivedotOrgResolver(archiveorglink)
+menu.set_text("archive link", resolvedarchivelink)
+Notifications.push_success("link Resolver", "Archive.org Link Sucessfully Resolved")
+else
+Notifications.push_warning("Archive.org Resolver", "You First need to provide a link!!!")
+end
+end
+
+client.add_callback("on_button_Resolve links", resolver)
+```
+```lua
+    local headers = {
+        ["User-Agent"] = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
+    }
+
+    local response = http.get("https://link.url", headers)
 ```
