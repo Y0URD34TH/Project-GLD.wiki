@@ -20,6 +20,7 @@
 * [Notifications](#namespace-Notifications)
 * [SteamApi](#namespace-SteamApi)
 * [zip](#namespace-zip)
+* [examples](#Some simple usage example)
 
 ---
 ## Namespace: JsonWrapper
@@ -1615,7 +1616,7 @@ local deleteAfterComplete = true
 zip.extract(source, destination, deleteAfterComplete)
 ```
 
-#### Some simple usage example
+## Some simple usage example
 ```lua
 --to view examples and lua params go in this github page: https://github.com/Y0URD34TH/Project-GLD/blob/main/LuaParams.md
 local content = file.read("jsontoparse.json")
