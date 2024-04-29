@@ -20,7 +20,7 @@
 * [Notifications](#namespace-Notifications)
 * [SteamApi](#namespace-SteamApi)
 * [zip](#namespace-zip)
-* [examples](#Some simple usage example)
+* [examples](#Some-simple-usage-example)
 
 ---
 ## Namespace: JsonWrapper
