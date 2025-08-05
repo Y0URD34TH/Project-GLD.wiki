@@ -24,14 +24,8 @@ See our LUA Documentation [Here](https://github.com/Y0URD34TH/Project-GLD/blob/m
 
 ### Installation
 
-1. Download the program at [https://github.com/Y0URD34TH/Project-GLD/raw/main/Project%20GLD.exe](https://github.com/Y0URD34TH/Project-GLD/raw/main/Project%20GLD.exe).
+1. Download the program at [Setup](https://github.com/Y0URD34TH/Project-GLD/releases/latest/download/GLDSetup.exe).
 
-2. Run the Project-GLD.exe.
+2. Run the Setup.
 
 3. Enjoy!
-
-4. Recommended: Place the program in a dedicated folder for easier navigation.
-
-## Known Bugs
-
-You might experience a slight delay when searching for and downloading games. This is normal, so please refrain from closing the app as it simply needs some more time to fulfill your request, especially when initiating a download script for the searched game.
